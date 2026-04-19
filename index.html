@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HamLearn India — Amateur Radio Operator Training</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d0f;
+    --bg2: #0f1417;
+    --panel: #131a1e;
+    --green: #00ff88;
+    --green-dim: #00cc6a;
+    --amber: #ffaa00;
+    --red: #ff3b3b;
+    --blue: #00cfff;
+    --saffron: #FF9933;
+    --india-green: #138808;
+    --text: #c8d8d0;
+    --text-dim: #6a8a7a;
+    --border: #1e3028;
+    --border-bright: #00ff8844;
+    --mono: 'Share Tech Mono', monospace;
+    --display: 'Barlow Condensed', sans-serif;
+    --body: 'Barlow', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--body); overflow-x: hidden; }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+    pointer-events: none; z-index: 1000;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+    background: rgba(10,13,15,0.93); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 60px;
+  }
+  /* India tricolour stripe on nav top */
+  nav::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(to right, var(--saffron) 33.3%, #ffffff 33.3%, #ffffff 66.6%, var(--india-green) 66.6%);
+  }
+  .nav-logo { font-family: var(--mono); font-size: 1.1rem; color: var(--green); letter-spacing: 0.1em; display: flex; align-items: center; gap: 0.6rem; }
+  .nav-logo .callsign { background: var(--green); color: var(--bg); padding: 2px 8px; font-size: 0.85rem; font-weight: bold; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { font-family: var(--display); font-size: 0.95rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--green); }
+  .nav-cta { font-family: var(--mono); font-size: 0.8rem; background: transparent; border: 1px solid var(--green); color: var(--green); padding: 6px 16px; cursor: pointer; letter-spacing: 0.1em; transition: all 0.2s; text-decoration: none; }
+  .nav-cta:hover { background: var(--green); color: var(--bg); }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; align-items: center; padding: 80px 4rem 4rem; position: relative; overflow: hidden; }
+  .radio-waves { position: absolute; right: -100px; top: 50%; transform: translateY(-50%); width: 700px; height: 700px; pointer-events: none; }
+  .wave-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--green); opacity: 0; animation: radiate 3s ease-out infinite; }
+  .wave-ring:nth-child(2) { animation-delay: 0.7s; }
+  .wave-ring:nth-child(3) { animation-delay: 1.4s; }
+  .wave-ring:nth-child(4) { animation-delay: 2.1s; }
+  @keyframes radiate { 0% { transform: scale(0.2); opacity: 0.7; } 100% { transform: scale(1); opacity: 0; } }
+  .antenna-icon { position: absolute; right: 250px; top: 50%; transform: translateY(-50%); font-size: 3rem; filter: drop-shadow(0 0 20px var(--green)); animation: pulse-glow 2s ease-in-out infinite alternate; }
+  @keyframes pulse-glow { from { filter: drop-shadow(0 0 10px var(--green)); } to { filter: drop-shadow(0 0 40px var(--green)); } }
+  .hero-content { max-width: 700px; position: relative; z-index: 1; }
+  .hero-tag { font-family: var(--mono); font-size: 0.8rem; color: var(--green); letter-spacing: 0.2em; border: 1px solid var(--border-bright); display: inline-block; padding: 4px 12px; margin-bottom: 1.5rem; animation: fadeInUp 0.6s ease both; }
+  .hero h1 { font-family: var(--display); font-size: clamp(3.5rem, 7vw, 6rem); font-weight: 900; line-height: 0.95; letter-spacing: -0.02em; text-transform: uppercase; margin-bottom: 1.5rem; animation: fadeInUp 0.7s ease 0.1s both; }
+  .hero h1 span { color: var(--green); text-shadow: 0 0 40px var(--green-dim); }
+  .hero p { font-size: 1.15rem; font-weight: 300; line-height: 1.7; color: var(--text-dim); max-width: 520px; margin-bottom: 2.5rem; animation: fadeInUp 0.7s ease 0.2s both; }
+  .hero-btns { display: flex; gap: 1rem; animation: fadeInUp 0.7s ease 0.3s both; }
+  .btn-primary { font-family: var(--mono); font-size: 0.9rem; letter-spacing: 0.12em; background: var(--green); color: var(--bg); border: none; padding: 14px 32px; cursor: pointer; text-decoration: none; font-weight: bold; transition: all 0.2s; display: inline-block; }
+  .btn-primary:hover { background: #00ffaa; box-shadow: 0 0 30px var(--green-dim); }
+  .btn-secondary { font-family: var(--mono); font-size: 0.9rem; letter-spacing: 0.12em; background: transparent; color: var(--amber); border: 1px solid var(--amber); padding: 14px 32px; cursor: pointer; text-decoration: none; transition: all 0.2s; display: inline-block; }
+  .btn-secondary:hover { background: var(--amber); color: var(--bg); }
+
+  /* TICKER */
+  .ticker { background: var(--panel); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 10px 0; overflow: hidden; white-space: nowrap; }
+  .ticker-inner { display: inline-block; animation: scroll-left 35s linear infinite; font-family: var(--mono); font-size: 0.78rem; color: var(--green-dim); letter-spacing: 0.1em; }
+  .ticker-inner span { color: var(--amber); margin: 0 0.3em; }
+  @keyframes scroll-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* SECTIONS */
+  section { padding: 6rem 4rem; }
+  .section-label { font-family: var(--mono); font-size: 0.75rem; color: var(--green); letter-spacing: 0.25em; text-transform: uppercase; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.8rem; }
+  .section-label::before { content: ''; display: inline-block; width: 24px; height: 1px; background: var(--green); }
+  .section-title { font-family: var(--display); font-size: clamp(2.2rem, 4vw, 3.5rem); font-weight: 700; letter-spacing: -0.01em; text-transform: uppercase; line-height: 1; margin-bottom: 1rem; }
+
+  /* WPC AUTHORITY BANNER */
+  .authority-bar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0.7rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+  .auth-item { display: flex; align-items: center; gap: 0.5rem; font-family: var(--mono); font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.08em; }
+  .auth-item strong { color: var(--amber); }
+  .auth-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 1.5s ease-in-out infinite alternate; }
+  @keyframes blink { from { opacity: 1; } to { opacity: 0.3; } }
+
+  /* LICENSES */
+  .licenses { background: var(--bg2); position: relative; }
+  .licenses::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(to bottom, var(--green), var(--amber), var(--red)); }
+  .license-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; margin-top: 3rem; background: var(--border); }
+  .license-card { background: var(--panel); padding: 2.5rem 2rem; position: relative; overflow: hidden; transition: all 0.3s; cursor: pointer; }
+  .license-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .license-card.restricted::after { background: var(--green); }
+  .license-card.grade2::after { background: var(--amber); }
+  .license-card.grade1::after { background: var(--red); }
+  .license-card:hover { background: #1a2328; }
+  .license-card:hover .card-glow { opacity: 1; }
+  .card-glow { position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+  .restricted .card-glow { background: radial-gradient(ellipse at top left, rgba(0,255,136,0.07), transparent 60%); }
+  .grade2 .card-glow { background: radial-gradient(ellipse at top left, rgba(255,170,0,0.07), transparent 60%); }
+  .grade1 .card-glow { background: radial-gradient(ellipse at top left, rgba(255,59,59,0.07), transparent 60%); }
+  .license-level { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.2em; margin-bottom: 0.5rem; }
+  .restricted .license-level { color: var(--green); }
+  .grade2 .license-level { color: var(--amber); }
+  .grade1 .license-level { color: var(--red); }
+  .license-name { font-family: var(--display); font-size: 2rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
+  .license-desc { font-size: 0.9rem; line-height: 1.6; color: var(--text-dim); margin-bottom: 1.5rem; }
+  .license-stats { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .stat { display: flex; flex-direction: column; }
+  .stat-num { font-family: var(--mono); font-size: 1.4rem; color: var(--text); }
+  .stat-label { font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; }
+  .license-badge { position: absolute; bottom: 1.5rem; right: 1.5rem; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+  .restricted .license-badge { background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.3); }
+  .grade2 .license-badge { background: rgba(255,170,0,0.1); border: 1px solid rgba(255,170,0,0.3); }
+  .grade1 .license-badge { background: rgba(255,59,59,0.1); border: 1px solid rgba(255,59,59,0.3); }
+
+  /* CALLSIGN EXPLAINER */
+  .callsign-section { background: var(--bg); }
+  .callsign-box {
+    margin-top: 2.5rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--amber);
+    padding: 2rem 2.5rem;
+    font-family: var(--mono);
+  }
+  .callsign-display {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 1.5rem 0;
+    flex-wrap: wrap;
+  }
+  .cs-block {
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid var(--border);
+    border-right: none;
+    min-width: 80px;
+  }
+  .cs-block:last-child { border-right: 1px solid var(--border); }
+  .cs-letter { font-family: var(--display); font-size: 2.5rem; font-weight: 900; line-height: 1; }
+  .cs-label { font-size: 0.6rem; letter-spacing: 0.15em; color: var(--text-dim); text-transform: uppercase; text-align: center; }
+  .cs-block.prefix .cs-letter { color: var(--saffron); }
+  .cs-block.region .cs-letter { color: var(--amber); }
+  .cs-block.suffix .cs-letter { color: var(--green); }
+  .callsign-note { font-size: 0.8rem; color: var(--text-dim); line-height: 1.6; margin-top: 1rem; }
+  .callsign-note strong { color: var(--text); }
+
+  /* REGION TABLE */
+  .region-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--border); margin-top: 1.5rem; }
+  .region-cell { background: var(--bg2); padding: 0.7rem 1rem; }
+  .region-num { font-family: var(--mono); font-size: 1.2rem; color: var(--amber); font-weight: bold; }
+  .region-name { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.1rem; line-height: 1.3; }
+
+  /* TOPICS */
+  .topics { background: var(--bg2); }
+  .topics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-top: 3rem; background: var(--border); }
+  .topic-card { background: var(--bg2); padding: 2rem 1.5rem; transition: background 0.3s; cursor: pointer; }
+  .topic-card:hover { background: var(--panel); }
+  .topic-icon { font-size: 1.8rem; margin-bottom: 1rem; display: block; }
+  .topic-name { font-family: var(--display); font-size: 1.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem; }
+  .topic-desc { font-size: 0.82rem; line-height: 1.55; color: var(--text-dim); }
+  .topic-arrow { margin-top: 1rem; font-family: var(--mono); font-size: 0.75rem; color: var(--green); letter-spacing: 0.1em; opacity: 0; transition: opacity 0.2s; }
+  .topic-card:hover .topic-arrow { opacity: 1; }
+
+  /* PRACTICE EXAM */
+  .practice { background: var(--bg); display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; align-items: stretch; }
+  .practice-info { padding: 6rem 4rem; border-right: 1px solid var(--border); }
+  .practice-demo { padding: 4rem 3rem; display: flex; flex-direction: column; justify-content: center; gap: 1rem; background: var(--bg2); }
+  .exam-question { background: var(--panel); border: 1px solid var(--border); padding: 1.5rem; border-left: 3px solid var(--blue); }
+  .exam-q-label { font-family: var(--mono); font-size: 0.65rem; color: var(--blue); letter-spacing: 0.2em; margin-bottom: 0.6rem; }
+  .exam-q-text { font-size: 0.9rem; line-height: 1.5; margin-bottom: 1rem; }
+  .exam-options { display: flex; flex-direction: column; gap: 0.4rem; }
+  .exam-opt { font-family: var(--mono); font-size: 0.78rem; padding: 8px 12px; border: 1px solid var(--border); color: var(--text-dim); cursor: pointer; transition: all 0.2s; letter-spacing: 0.04em; line-height: 1.4; }
+  .exam-opt:hover { border-color: var(--blue); color: var(--blue); background: rgba(0,207,255,0.05); }
+  .exam-opt.correct { border-color: var(--green); color: var(--green); background: rgba(0,255,136,0.06); }
+  .exam-opt.wrong { border-color: var(--red); color: var(--red); background: rgba(255,59,59,0.06); }
+  .exam-feedback { font-family: var(--mono); font-size: 0.75rem; padding: 8px 12px; background: rgba(0,255,136,0.07); border: 1px solid var(--green); color: var(--green); letter-spacing: 0.05em; display: none; line-height: 1.6; }
+  .exam-feedback.show { display: block; }
+
+  /* PHONETICS */
+  .phonetics { background: var(--bg); }
+  .phonetics-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; background: var(--border); margin-top: 2.5rem; }
+  .phonetic-card { background: var(--bg2); padding: 1rem 0.75rem; text-align: center; transition: background 0.2s; }
+  .phonetic-card:hover { background: var(--panel); }
+  .ph-letter { font-family: var(--display); font-size: 2rem; font-weight: 900; color: var(--green); line-height: 1; }
+  .ph-word { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 0.2rem; }
+
+  /* FREQUENCIES */
+  .frequencies { background: var(--bg2); }
+  .freq-display { margin-top: 2.5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); }
+  .freq-band { background: var(--panel); padding: 1.5rem; position: relative; overflow: hidden; }
+  .freq-band::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--green); transform: scaleX(0); transform-origin: left; animation: scan 4s ease-in-out infinite alternate; }
+  .freq-band:nth-child(2)::before { animation-delay: 0.5s; background: var(--amber); }
+  .freq-band:nth-child(3)::before { animation-delay: 1s; background: var(--blue); }
+  .freq-band:nth-child(4)::before { animation-delay: 1.5s; }
+  .freq-band:nth-child(5)::before { animation-delay: 2s; background: var(--amber); }
+  .freq-band:nth-child(6)::before { animation-delay: 2.5s; background: var(--blue); }
+  @keyframes scan { from { transform: scaleX(0); opacity: 1; } to { transform: scaleX(1); opacity: 0.5; } }
+  .band-name { font-family: var(--display); font-size: 1.1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.25rem; }
+  .band-freq { font-family: var(--mono); font-size: 0.95rem; color: var(--green); margin-bottom: 0.3rem; }
+  .band-access { font-family: var(--mono); font-size: 0.65rem; color: var(--amber); letter-spacing: 0.1em; margin-bottom: 0.5rem; text-transform: uppercase; }
+  .band-desc { font-size: 0.78rem; color: var(--text-dim); line-height: 1.5; }
+
+  /* Q CODES */
+  .qcodes { background: var(--bg); }
+  .qcode-table { margin-top: 2.5rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5px; background: var(--border); }
+  .qcode-row { background: var(--bg2); padding: 0.9rem 1.2rem; display: flex; align-items: flex-start; gap: 1rem; transition: background 0.2s; }
+  .qcode-row:hover { background: var(--panel); }
+  .qcode-code { font-family: var(--mono); font-size: 0.95rem; color: var(--amber); min-width: 3rem; letter-spacing: 0.08em; }
+  .qcode-meaning { font-size: 0.85rem; color: var(--text-dim); line-height: 1.4; }
+
+  /* EXAM PROCESS */
+  .exam-process { background: var(--bg2); }
+  .process-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); margin-top: 3rem; }
+  .step-card { background: var(--panel); padding: 2rem 1.5rem; position: relative; }
+  .step-num { font-family: var(--display); font-size: 4rem; font-weight: 900; color: rgba(0,255,136,0.1); line-height: 1; margin-bottom: 0.5rem; }
+  .step-title { font-family: var(--display); font-size: 1.1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.6rem; color: var(--text); }
+  .step-desc { font-size: 0.82rem; color: var(--text-dim); line-height: 1.55; }
+  .step-tag { font-family: var(--mono); font-size: 0.65rem; color: var(--green); letter-spacing: 0.15em; margin-top: 0.8rem; }
+
+  /* CTA */
+  .cta-section { background: var(--bg); padding: 6rem 4rem; text-align: center; border-top: 1px solid var(--border); position: relative; overflow: hidden; }
+  .cta-section::before { content: 'VU'; position: absolute; font-family: var(--display); font-size: 20rem; font-weight: 900; color: rgba(0,255,136,0.03); right: -2rem; top: 50%; transform: translateY(-50%); line-height: 1; pointer-events: none; }
+  .cta-section h2 { font-family: var(--display); font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 900; text-transform: uppercase; margin-bottom: 1rem; }
+  .cta-section p { font-size: 1.05rem; color: var(--text-dim); max-width: 560px; margin: 0 auto 2.5rem; line-height: 1.6; }
+  .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  footer { background: var(--bg2); border-top: 1px solid var(--border); padding: 2rem 4rem; display: flex; justify-content: space-between; align-items: center; }
+  .footer-logo { font-family: var(--mono); font-size: 0.85rem; color: var(--green); letter-spacing: 0.1em; }
+  .footer-note { font-family: var(--mono); font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.08em; }
+
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 900px) {
+    .hero { padding: 80px 2rem 3rem; }
+    .radio-waves, .antenna-icon { display: none; }
+    section { padding: 4rem 2rem; }
+    .license-grid, .topics-grid, .process-steps { grid-template-columns: 1fr; }
+    .phonetics-grid { grid-template-columns: repeat(4, 1fr); }
+    .freq-display { grid-template-columns: 1fr 1fr; }
+    .qcode-table { grid-template-columns: 1fr; }
+    .practice { grid-template-columns: 1fr; }
+    .practice-info { border-right: none; border-bottom: 1px solid var(--border); }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+    nav .nav-links { display: none; }
+    .authority-bar { flex-wrap: wrap; padding: 0.7rem 2rem; }
+    .region-grid { grid-template-columns: repeat(3, 1fr); }
+    .callsign-display { gap: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span class="callsign">VU2XX</span> HamLearn India</div>
+  <ul class="nav-links">
+    <li><a href="#licenses">Grades</a></li>
+    <li><a href="#callsign">Callsigns</a></li>
+    <li><a href="#topics">Topics</a></li>
+    <li><a href="#practice">Practice</a></li>
+    <li><a href="#bands">Bands</a></li>
+    <li><a href="#qcodes">Q Codes</a></li>
+    <li><a href="#exam">Get Licensed</a></li>
+  </ul>
+  <a href="#practice" class="nav-cta">TAKE A QUIZ</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="hero-tag">// WIRELESS PLANNING & COORDINATION WING — DoT, INDIA</div>
+    <h1>GET ON<br>THE <span>AIR</span></h1>
+    <p>Master Indian amateur radio from Restricted Grade to Grade 1. Study WPC regulations, learn operating procedures, and earn your VU callsign issued by the Department of Telecommunications.</p>
+    <div class="hero-btns">
+      <a href="#licenses" class="btn-primary">START STUDYING</a>
+      <a href="#practice" class="btn-secondary">PRACTICE EXAM</a>
+    </div>
+  </div>
+  <div class="radio-waves">
+    <div class="wave-ring"></div><div class="wave-ring"></div><div class="wave-ring"></div><div class="wave-ring"></div>
+  </div>
+  <div class="antenna-icon">📡</div>
+</section>
+
+<!-- AUTHORITY BAR -->
+<div class="authority-bar">
+  <div class="auth-item"><div class="auth-dot"></div> <strong>Regulator:</strong> WPC Wing, Ministry of Communications, DoT</div>
+  <div class="auth-item"><div class="auth-dot"></div> <strong>Exam Body:</strong> Amateur Station Operators' Certificate (ASOC)</div>
+  <div class="auth-item"><div class="auth-dot"></div> <strong>ITU Prefix:</strong> VU (India)</div>
+  <div class="auth-item"><div class="auth-dot"></div> <strong>Licence Authority:</strong> Wireless Adviser to Government of India</div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    CQ CQ CQ DE VU2XX K &nbsp;<span>•</span>&nbsp; 73 DE VU2RBI SK &nbsp;<span>•</span>&nbsp; 14.225 MHz USB &nbsp;<span>•</span>&nbsp; RST 599 &nbsp;<span>•</span>&nbsp; QSO CONFIRMED &nbsp;<span>•</span>&nbsp; QRM ON FREQUENCY &nbsp;<span>•</span>&nbsp; ELMER — experienced operator helping newcomers &nbsp;<span>•</span>&nbsp; DX EXPEDITION ACTIVE &nbsp;<span>•</span>&nbsp; QRP — LOW POWER OPERATING &nbsp;<span>•</span>&nbsp; NIAR — NATIONAL INSTITUTE OF AMATEUR RADIO &nbsp;<span>•</span>&nbsp; ASOC EXAM SCHEDULED &nbsp;<span>•</span>&nbsp; APRS BEACON ACTIVE &nbsp;<span>•</span>&nbsp; CQ CQ CQ DE VU2XX K &nbsp;<span>•</span>&nbsp; 73 DE VU2RBI SK &nbsp;<span>•</span>&nbsp; 14.225 MHz USB &nbsp;<span>•</span>&nbsp; RST 599 &nbsp;<span>•</span>&nbsp; QSO CONFIRMED &nbsp;<span>•</span>&nbsp; QRM ON FREQUENCY &nbsp;<span>•</span>&nbsp; ELMER — experienced operator helping newcomers &nbsp;<span>•</span>&nbsp; DX EXPEDITION ACTIVE &nbsp;<span>•</span>&nbsp; QRP — LOW POWER OPERATING &nbsp;<span>•</span>&nbsp; NIAR — NATIONAL INSTITUTE OF AMATEUR RADIO &nbsp;<span>•</span>&nbsp; ASOC EXAM SCHEDULED &nbsp;<span>•</span>&nbsp; APRS BEACON ACTIVE &nbsp;<span>•</span>&nbsp;
+  </div>
+</div>
+
+<!-- LICENSE GRADES -->
+<section class="licenses" id="licenses">
+  <div class="section-label">WPC Licence Classes</div>
+  <div class="section-title">Indian Amateur<br>Radio Grades</div>
+  <p style="color:var(--text-dim); font-size:0.9rem; margin-top:0.5rem;">Indian amateur licences are issued by the WPC Wing, DoT under the Indian Wireless Telegraphy Act, 1933 and the Telegraph Act. The ASOC exam is conducted at WPC offices and through NIAR across India.</p>
+  <div class="license-grid">
+
+    <div class="license-card restricted">
+      <div class="card-glow"></div>
+      <div class="license-level">// GRADE 01 — ENTRY</div>
+      <div class="license-name">Restricted</div>
+      <p class="license-desc">The entry-level Indian amateur licence. Grants access to VHF and UHF bands (above 144 MHz) for local contacts, FM repeaters, and satellite operation. No HF privileges. No Morse code required.</p>
+      <div class="license-stats">
+        <div class="stat"><span class="stat-num">50</span><span class="stat-label">Questions</span></div>
+        <div class="stat"><span class="stat-num">50%</span><span class="stat-label">Pass Mark</span></div>
+        <div class="stat"><span class="stat-num">VU3</span><span class="stat-label">Call Prefix</span></div>
+      </div>
+      <div class="license-badge">📻</div>
+    </div>
+
+    <div class="license-card grade2">
+      <div class="card-glow"></div>
+      <div class="license-level">// GRADE 02 — INTERMEDIATE</div>
+      <div class="license-name">Grade 2</div>
+      <p class="license-desc">Unlocks HF band privileges for shortwave DX contacts worldwide. Requires passing the General (Grade 2) theory paper. Morse code (5 WPM) is tested separately for HF access on some bands.</p>
+      <div class="license-stats">
+        <div class="stat"><span class="stat-num">50</span><span class="stat-label">Questions</span></div>
+        <div class="stat"><span class="stat-num">50%</span><span class="stat-label">Pass Mark</span></div>
+        <div class="stat"><span class="stat-num">VU2</span><span class="stat-label">Call Prefix</span></div>
+      </div>
+      <div class="license-badge">🌐</div>
+    </div>
+
+    <div class="license-card grade1">
+      <div class="card-glow"></div>
+      <div class="license-level">// GRADE 03 — ADVANCED</div>
+      <div class="license-name">Grade 1</div>
+      <p class="license-desc">Full privileges on all Indian amateur allocations including the maximum power limits. Requires advanced theory and Morse code proficiency (12 WPM). The highest class of Indian amateur licence.</p>
+      <div class="license-stats">
+        <div class="stat"><span class="stat-num">50</span><span class="stat-label">Questions</span></div>
+        <div class="stat"><span class="stat-num">50%</span><span class="stat-label">Pass Mark</span></div>
+        <div class="stat"><span class="stat-num">VU2</span><span class="stat-label">Call Prefix</span></div>
+      </div>
+      <div class="license-badge">⚡</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CALLSIGN EXPLAINER -->
+<section class="callsign-section" id="callsign">
+  <div class="section-label">Indian Callsigns</div>
+  <div class="section-title">Decoding Your<br>VU Callsign</div>
+  <p style="color:var(--text-dim); font-size:0.9rem; margin-top:0.5rem;">All Indian amateur callsigns are issued by the WPC Wing, DoT. The format follows ITU regulations and encodes your licence region.</p>
+  <div class="callsign-box">
+    <div style="font-size:0.75rem; color:var(--text-dim); letter-spacing:0.15em; margin-bottom:0.5rem;">EXAMPLE CALLSIGN BREAKDOWN</div>
+    <div class="callsign-display">
+      <div class="cs-block prefix"><div class="cs-letter">VU</div><div class="cs-label">ITU Prefix<br>India</div></div>
+      <div class="cs-block region"><div class="cs-letter">2</div><div class="cs-label">Region<br>Number</div></div>
+      <div class="cs-block suffix"><div class="cs-letter">A</div><div class="cs-label">Suffix</div></div>
+      <div class="cs-block suffix"><div class="cs-letter">B</div><div class="cs-label">Suffix</div></div>
+      <div class="cs-block suffix"><div class="cs-letter">C</div><div class="cs-label">Suffix</div></div>
+    </div>
+    <div class="callsign-note">
+      <strong>VU</strong> — India's ITU-assigned prefix. All Indian amateurs use VU. &nbsp;|&nbsp;
+      <strong>Digit</strong> — Region number (see below). &nbsp;|&nbsp;
+      <strong>Suffix</strong> — 2–3 letters assigned by WPC Wing.<br><br>
+      <strong>VU3</strong> prefix = Restricted licence holder. &nbsp;|&nbsp; <strong>VU2</strong> prefix = Grade 1 or Grade 2 licence holder.<br>
+      Special prefixes: <strong>VU4</strong> (Andaman &amp; Nicobar) · <strong>VU7</strong> (Lakshadweep) · <strong>AU</strong> (special event/contest calls).
+    </div>
+    <div style="font-size:0.72rem; color:var(--text-dim); font-family:var(--mono); margin-top:1.2rem; letter-spacing:0.1em;">// REGIONAL NUMBER ASSIGNMENTS</div>
+    <div class="region-grid">
+      <div class="region-cell"><div class="region-num">1</div><div class="region-name">Kolkata & West Bengal</div></div>
+      <div class="region-cell"><div class="region-num">2</div><div class="region-name">Maharashtra, Goa &amp; Gujarat</div></div>
+      <div class="region-cell"><div class="region-num">3</div><div class="region-name">Karnataka &amp; Kerala</div></div>
+      <div class="region-cell"><div class="region-num">4</div><div class="region-name">Tamil Nadu &amp; Andhra</div></div>
+      <div class="region-cell"><div class="region-num">5</div><div class="region-name">Rajasthan &amp; Madhya Pradesh</div></div>
+      <div class="region-cell"><div class="region-num">6</div><div class="region-name">Uttar Pradesh &amp; Uttarakhand</div></div>
+      <div class="region-cell"><div class="region-num">7</div><div class="region-name">Bihar, Jharkhand &amp; Odisha</div></div>
+      <div class="region-cell"><div class="region-num">8</div><div class="region-name">Punjab, Haryana &amp; HP</div></div>
+      <div class="region-cell"><div class="region-num">9</div><div class="region-name">Assam &amp; NE States</div></div>
+      <div class="region-cell"><div class="region-num">0</div><div class="region-name">Delhi &amp; NCR</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TOPICS -->
+<section class="topics" id="topics">
+  <div class="section-label">Curriculum</div>
+  <div class="section-title">Core Study<br>Topics</div>
+  <div class="topics-grid">
+    <div class="topic-card">
+      <span class="topic-icon">⚡</span>
+      <div class="topic-name">Electronics</div>
+      <p class="topic-desc">Ohm's law, Kirchhoff's laws, resistors, capacitors, inductors, transistors, and basic circuit theory. Core of all three ASOC papers.</p>
+      <div class="topic-arrow">→ STUDY NOW</div>
+    </div>
+    <div class="topic-card">
+      <span class="topic-icon">📡</span>
+      <div class="topic-name">Antennas</div>
+      <p class="topic-desc">Dipoles, verticals, Yagi-Uda, ground planes. Polarisation, gain, SWR, transmission lines, and coaxial cables.</p>
+      <div class="topic-arrow">→ STUDY NOW</div>
+    </div>
+    <div class="topic-card">
+      <span class="topic-icon">🌊</span>
+      <div class="topic-name">Propagation</div>
+      <p class="topic-desc">Ionospheric layers (D, E, F1, F2), skip distance, MUF, LUF, solar cycles, and troposcatter over the subcontinent.</p>
+      <div class="topic-arrow">→ STUDY NOW</div>
+    </div>
+    <div class="topic-card">
+      <span class="topic-icon">🔧</span>
+      <div class="topic-name">Operating</div>
+      <p class="topic-desc">Proper on-air procedures, phonetic alphabet, RST signal reports, contact logging, net operation, and DX etiquette.</p>
+      <div class="topic-arrow">→ STUDY NOW</div>
+    </div>
+    <div class="topic-card">
+      <span class="topic-icon">📋</span>
+      <div class="topic-name">WPC Regulations</div>
+      <p class="topic-desc">Indian Wireless Telegraphy Act 1933, Telegraph Act, WPC frequency allocations, power limits, and licence conditions.</p>
+      <div class="topic-arrow">→ STUDY NOW</div>
+    </div>
+    <div class="topic-card">
+      <span class="topic-icon">🔒</span>
+      <div class="topic-name">Safety</div>
+      <p class="topic-desc">RF exposure (ICNIRP guidelines as adopted by DoT), earthing, lightning arrestors, tower safety, and electrical safety practices.</p>
+      <div class="topic-arrow">→ STUDY NOW</div>
+    </div>
+    <div class="topic-card">
+      <span class="topic-icon">🔴</span>
+      <div class="topic-name">Morse Code (CW)</div>
+      <p class="topic-desc">Required for Grade 2 (5 WPM) and Grade 1 (12 WPM) HF privileges. Sending and receiving characters, numerals, and prosigns.</p>
+      <div class="topic-arrow">→ STUDY NOW</div>
+    </div>
+    <div class="topic-card">
+      <span class="topic-icon">🆘</span>
+      <div class="topic-name">Emergency Comms</div>
+      <p class="topic-desc">NDMA coordination, disaster communication nets, VDES, IARU Region 3 emergency frequency plans for India.</p>
+      <div class="topic-arrow">→ STUDY NOW</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRACTICE EXAM -->
+<section class="practice" id="practice">
+  <div class="practice-info">
+    <div class="section-label">ASOC Practice</div>
+    <div class="section-title">Test Your<br>Knowledge</div>
+    <p style="margin-top:1rem; color:var(--text-dim); line-height:1.7;">The ASOC exam is conducted by the WPC Wing, DoT. It consists of a written theory paper covering electronics, operating procedures, and WPC regulations. Practice with typical exam-style questions before your session.</p>
+    <br>
+    <p style="color:var(--text-dim); font-size:0.9rem; line-height:1.7;"><strong style="color:var(--text)">PASSING MARKS:</strong> 50% in the theory paper for all three grades. Morse code is assessed separately for Grade 2 and Grade 1 candidates.</p>
+    <br>
+    <p style="font-family:var(--mono); font-size:0.78rem; color:var(--green); letter-spacing:0.1em;">TRY A SAMPLE QUESTION →</p>
+  </div>
+  <div class="practice-demo">
+    <div class="exam-question">
+      <div class="exam-q-label">// ASOC THEORY — INDIAN REGULATIONS</div>
+      <div class="exam-q-text">Under the Indian Wireless Telegraphy Act, 1933, which government body is responsible for issuing amateur radio licences in India?</div>
+      <div class="exam-options" id="examOptions">
+        <div class="exam-opt" onclick="answer(this, false)">A. Telecom Regulatory Authority of India (TRAI)</div>
+        <div class="exam-opt" onclick="answer(this, false)">B. Ministry of Electronics and Information Technology (MeitY)</div>
+        <div class="exam-opt" onclick="answer(this, true)">C. Wireless Planning & Coordination Wing (WPC), Department of Telecommunications</div>
+        <div class="exam-opt" onclick="answer(this, false)">D. Bharat Sanchar Nigam Limited (BSNL)</div>
+      </div>
+    </div>
+    <div class="exam-feedback" id="examFeedback">
+      ✓ CORRECT — The WPC Wing under the DoT (Ministry of Communications) is the spectrum regulator and licensing authority for amateur radio in India. Amateur licences are issued as per the Indian Wireless Telegraphy Act, 1933.
+    </div>
+    <button onclick="resetExam()" style="font-family:var(--mono);font-size:0.78rem;background:transparent;border:1px solid var(--border);color:var(--text-dim);padding:8px 16px;cursor:pointer;letter-spacing:0.1em;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--green)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-dim)'">
+      → RESET QUESTION
+    </button>
+  </div>
+</section>
+
+<!-- PHONETIC ALPHABET -->
+<section class="phonetics" id="phonetics">
+  <div class="section-label">Operating Procedure</div>
+  <div class="section-title">NATO Phonetic<br>Alphabet</div>
+  <p style="margin-top:0.5rem; color:var(--text-dim); font-size:0.9rem;">Used on air internationally to spell out callsigns clearly. Example: "Victor Uniform 2 Romeo Bravo India" = VU2RBI</p>
+  <div class="phonetics-grid">
+    <div class="phonetic-card"><div class="ph-letter">A</div><div class="ph-word">Alpha</div></div>
+    <div class="phonetic-card"><div class="ph-letter">B</div><div class="ph-word">Bravo</div></div>
+    <div class="phonetic-card"><div class="ph-letter">C</div><div class="ph-word">Charlie</div></div>
+    <div class="phonetic-card"><div class="ph-letter">D</div><div class="ph-word">Delta</div></div>
+    <div class="phonetic-card"><div class="ph-letter">E</div><div class="ph-word">Echo</div></div>
+    <div class="phonetic-card"><div class="ph-letter">F</div><div class="ph-word">Foxtrot</div></div>
+    <div class="phonetic-card"><div class="ph-letter">G</div><div class="ph-word">Golf</div></div>
+    <div class="phonetic-card"><div class="ph-letter">H</div><div class="ph-word">Hotel</div></div>
+    <div class="phonetic-card"><div class="ph-letter">I</div><div class="ph-word">India</div></div>
+    <div class="phonetic-card"><div class="ph-letter">J</div><div class="ph-word">Juliett</div></div>
+    <div class="phonetic-card"><div class="ph-letter">K</div><div class="ph-word">Kilo</div></div>
+    <div class="phonetic-card"><div class="ph-letter">L</div><div class="ph-word">Lima</div></div>
+    <div class="phonetic-card"><div class="ph-letter">M</div><div class="ph-word">Mike</div></div>
+    <div class="phonetic-card"><div class="ph-letter">N</div><div class="ph-word">November</div></div>
+    <div class="phonetic-card"><div class="ph-letter">O</div><div class="ph-word">Oscar</div></div>
+    <div class="phonetic-card"><div class="ph-letter">P</div><div class="ph-word">Papa</div></div>
+    <div class="phonetic-card"><div class="ph-letter">Q</div><div class="ph-word">Quebec</div></div>
+    <div class="phonetic-card"><div class="ph-letter">R</div><div class="ph-word">Romeo</div></div>
+    <div class="phonetic-card"><div class="ph-letter">S</div><div class="ph-word">Sierra</div></div>
+    <div class="phonetic-card"><div class="ph-letter">T</div><div class="ph-word">Tango</div></div>
+    <div class="phonetic-card"><div class="ph-letter">U</div><div class="ph-word">Uniform</div></div>
+    <div class="phonetic-card"><div class="ph-letter">V</div><div class="ph-word">Victor</div></div>
+    <div class="phonetic-card"><div class="ph-letter">W</div><div class="ph-word">Whiskey</div></div>
+    <div class="phonetic-card"><div class="ph-letter">X</div><div class="ph-word">X-ray</div></div>
+    <div class="phonetic-card"><div class="ph-letter">Y</div><div class="ph-word">Yankee</div></div>
+    <div class="phonetic-card"><div class="ph-letter">Z</div><div class="ph-word">Zulu</div></div>
+  </div>
+</section>
+
+<!-- FREQUENCY BANDS — INDIA WPC ALLOCATIONS -->
+<section class="frequencies" id="bands">
+  <div class="section-label">WPC Spectrum Allocations</div>
+  <div class="section-title">Indian Amateur<br>Frequency Bands</div>
+  <p style="color:var(--text-dim); font-size:0.9rem; margin-top:0.5rem;">Allocations as per WPC Wing, DoT. Access by licence grade is indicated. Power limits apply as per your licence conditions.</p>
+  <div class="freq-display">
+    <div class="freq-band">
+      <div class="band-name">80 Metres</div>
+      <div class="band-freq">3.5 – 3.9 MHz</div>
+      <div class="band-access">// GRADE 2 &amp; GRADE 1</div>
+      <p class="band-desc">Popular HF band for regional contacts across India, especially evenings. CW, SSB, and digital modes. 100W limit for Grade 2, higher for Grade 1.</p>
+    </div>
+    <div class="freq-band">
+      <div class="band-name">40 Metres</div>
+      <div class="band-freq">7.0 – 7.2 MHz</div>
+      <div class="band-access">// GRADE 2 &amp; GRADE 1</div>
+      <p class="band-desc">Excellent for pan-India contacts and Asian DX. Most active Indian HF band. CW, SSB, FT8 heavily used. Best at night for skip propagation.</p>
+    </div>
+    <div class="freq-band">
+      <div class="band-name">20 Metres</div>
+      <div class="band-freq">14.0 – 14.35 MHz</div>
+      <div class="band-access">// GRADE 2 &amp; GRADE 1</div>
+      <p class="band-desc">The DX king — worldwide QSOs possible day and night. Ideal for working rare DX and international contests. SSB, CW, FT8.</p>
+    </div>
+    <div class="freq-band">
+      <div class="band-name">15 Metres</div>
+      <div class="band-freq">21.0 – 21.45 MHz</div>
+      <div class="band-access">// GRADE 2 &amp; GRADE 1</div>
+      <p class="band-desc">Excellent daytime DX band peaking near solar maximum. Europe, Americas, and Africa reachable from India. SSB and CW.</p>
+    </div>
+    <div class="freq-band">
+      <div class="band-name">2 Metres</div>
+      <div class="band-freq">144 – 146 MHz</div>
+      <div class="band-access">// ALL GRADES INCL. RESTRICTED</div>
+      <p class="band-desc">Most popular VHF band in India. Local FM repeaters in major cities. Weak-signal SSB, satellite, APRS. All licence grades permitted.</p>
+    </div>
+    <div class="freq-band">
+      <div class="band-name">70 cm</div>
+      <div class="band-freq">430 – 440 MHz</div>
+      <div class="band-access">// ALL GRADES INCL. RESTRICTED</div>
+      <p class="band-desc">UHF band for local FM repeater links, digital modes, ATV. Often paired with 2m for cross-band repeater access.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Q CODES -->
+<section class="qcodes" id="qcodes">
+  <div class="section-label">Operating Language</div>
+  <div class="section-title">Essential<br>Q Codes</div>
+  <p style="margin-top:0.5rem; color:var(--text-dim); font-size:0.9rem;">International three-letter procedure codes originating from Morse telegraphy — used universally on air by all VU operators and tested in the ASOC exam.</p>
+  <div class="qcode-table">
+    <div class="qcode-row"><span class="qcode-code">QRM</span><span class="qcode-meaning">Interference from other stations — "You have QRM" means your signal is being interfered with by another transmitter.</span></div>
+    <div class="qcode-row"><span class="qcode-code">QRN</span><span class="qcode-meaning">Static or natural noise — from lightning, atmospheric disturbances, or electrical interference common during monsoons.</span></div>
+    <div class="qcode-row"><span class="qcode-code">QRP</span><span class="qcode-meaning">Reduce power / low-power operating — running 5W or less. A popular mode among Indian hams for portable operation.</span></div>
+    <div class="qcode-row"><span class="qcode-code">QRZ</span><span class="qcode-meaning">Who is calling me? Used when you hear a station calling but cannot copy the full callsign clearly.</span></div>
+    <div class="qcode-row"><span class="qcode-code">QSB</span><span class="qcode-meaning">Your signals are fading. Describes a signal varying in strength — common on HF due to ionospheric variation over India.</span></div>
+    <div class="qcode-row"><span class="qcode-code">QSL</span><span class="qcode-meaning">I confirm contact — also refers to confirmation cards exchanged after a QSO. VU Bureau handles QSL card forwarding.</span></div>
+    <div class="qcode-row"><span class="qcode-code">QSO</span><span class="qcode-meaning">A radio contact or communication between two stations. "Made a QSO with VU2RBI on 40m last night."</span></div>
+    <div class="qcode-row"><span class="qcode-code">QSY</span><span class="qcode-meaning">Change operating frequency. "Let's QSY to 14.225 MHz" means move to that frequency for the contact.</span></div>
+    <div class="qcode-row"><span class="qcode-code">QTH</span><span class="qcode-meaning">My location is — "My QTH is Mumbai." Commonly followed by the Maidenhead grid locator in digital modes.</span></div>
+    <div class="qcode-row"><span class="qcode-code">73</span><span class="qcode-meaning">Best regards — the universal closing of every amateur radio contact. "73 de VU2XX" ends every QSO. Not a Q code, but essential!</span></div>
+  </div>
+</section>
+
+<!-- EXAM PROCESS -->
+<section class="exam-process" id="exam">
+  <div class="section-label">Licensing Pathway</div>
+  <div class="section-title">How to Get Your<br>VU Callsign</div>
+  <p style="color:var(--text-dim); font-size:0.9rem; margin-top:0.5rem;">The Indian amateur radio licensing process is managed by the WPC Wing, DoT. Applications are submitted through the Saral Sanchar Portal or at WPC offices.</p>
+  <div class="process-steps">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-title">Study &amp; Prepare</div>
+      <p class="step-desc">Study electronics theory, WPC regulations, operating procedures, and Morse code (Grade 2/1). Use NIAR study materials and question banks. NIAR, Hyderabad offers training courses.</p>
+      <div class="step-tag">// PREP TIME: 2–6 MONTHS</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-title">Apply for ASOC</div>
+      <p class="step-desc">Apply online via the Saral Sanchar Portal (sancharsaathi.gov.in) or submit Form WPC-5 at the nearest WPC field office. Pay the prescribed government examination fee.</p>
+      <div class="step-tag">// FEE: AS PER WPC SCHEDULE</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-title">Appear for Exam</div>
+      <p class="step-desc">Attend the written ASOC theory exam at the designated WPC / DoT office. Grade 2 and Grade 1 candidates also undertake a separate Morse code practical test (5 WPM and 12 WPM respectively).</p>
+      <div class="step-tag">// PASS MARK: 50%</div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-title">Get Your Licence</div>
+      <p class="step-desc">On passing, the WPC Wing issues your Amateur Station Licence and assigns a VU callsign. The licence is renewed periodically. You may then set up your station and get on air!</p>
+      <div class="step-tag">// CALLSIGN: VU2 / VU3</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="section-label" style="justify-content:center;">Ready to Transmit?</div>
+  <h2>Get Your <span style="color:var(--green)">VU Callsign</span></h2>
+  <p>Apply through the Saral Sanchar Portal (DoT), or contact the National Institute of Amateur Radio (NIAR), Hyderabad for training and guidance. Join one of the many amateur radio clubs active across India.</p>
+  <div class="cta-btns">
+    <a href="https://sancharsaathi.gov.in" target="_blank" class="btn-primary">SARAL SANCHAR — DoT PORTAL</a>
+    <a href="#practice" class="btn-secondary">PRACTICE EXAM QUESTIONS</a>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">HAMLEARN INDIA // VU2XX</div>
+  <div class="footer-note">73 DE VU2XX — INDIAN AMATEUR RADIO OPERATOR TRAINING RESOURCE · WPC · DoT · INDIA</div>
+</footer>
+
+<script>
+  function answer(el, correct) {
+    const opts = document.querySelectorAll('.exam-opt');
+    opts.forEach(o => { o.onclick = null; o.style.cursor = 'default'; });
+    const fb = document.getElementById('examFeedback');
+    if (correct) {
+      el.classList.add('correct');
+      fb.style.borderColor = 'var(--green)';
+      fb.style.color = 'var(--green)';
+      fb.style.background = 'rgba(0,255,136,0.07)';
+      fb.textContent = '✓ CORRECT — The WPC Wing under the DoT (Ministry of Communications) is the spectrum regulator and licensing authority for amateur radio in India under the Indian Wireless Telegraphy Act, 1933.';
+    } else {
+      el.classList.add('wrong');
+      opts.forEach(o => { if (o.textContent.includes('Wireless Planning')) o.classList.add('correct'); });
+      fb.style.borderColor = 'var(--red)';
+      fb.style.color = 'var(--red)';
+      fb.style.background = 'rgba(255,59,59,0.06)';
+      fb.textContent = '✗ INCORRECT — The correct answer is C. Amateur radio licensing in India is handled by the WPC Wing, DoT under the Indian Wireless Telegraphy Act, 1933. TRAI regulates tariffs, not licensing.';
+    }
+    fb.classList.add('show');
+    fb.style.display = 'block';
+  }
+
+  function resetExam() {
+    const opts = document.querySelectorAll('.exam-opt');
+    const answers = [false, false, true, false];
+    opts.forEach((o, i) => {
+      o.classList.remove('correct', 'wrong');
+      o.style.cursor = 'pointer';
+      o.onclick = () => answer(o, answers[i]);
+    });
+    const fb = document.getElementById('examFeedback');
+    fb.classList.remove('show');
+    fb.style.display = 'none';
+  }
+</script>
+</body>
+</html>
